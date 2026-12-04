@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — Edache John Ekoja Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131313'/%3E%3Ccircle cx='10' cy='16' r='3' fill='%23FFFFFF'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='14' font-weight='700' fill='%23FFFFFF'%3EE%3C/text%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="tailwind-config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Syne:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased overflow-x-hidden">
+
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-lowest/90 backdrop-blur-sm sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-6 md:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-title-lg text-dark-on-surface" aria-hidden="true">admin_panel_settings</span>
+        <span class="font-headline text-headline-md text-dark-on-surface">Portfolio Admin</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/" class="hidden sm:inline-flex items-center gap-1.5 font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+          <span>View Site</span>
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_outward</span>
+        </a>
+        <button id="logout-btn" type="button" class="hidden items-center gap-1.5 px-4 py-2 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">logout</span>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 md:px-8 py-10 md:py-14 flex-1">
+
+    <!-- Login View -->
+    <section id="login-view" class="max-w-md mx-auto mt-8 md:mt-16">
+      <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 backdrop-blur-sm p-6 md:p-8 flex flex-col gap-5">
+        <div class="flex flex-col gap-1.5">
+          <h1 class="font-display text-headline-lg text-dark-on-surface">Sign in</h1>
+          <p class="font-body text-body-md text-dark-on-surface-variant">Admin access to manage your portfolio content.</p>
+        </div>
+        <form id="login-form" class="flex flex-col gap-4" novalidate>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-dark-on-surface">Username</span>
+            <input name="username" type="text" autocomplete="username" required class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-body text-body-md px-3.5 py-2.5 focus:border-dark-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-dark-on-surface">Password</span>
+            <input name="password" type="password" autocomplete="current-password" required class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-body text-body-md px-3.5 py-2.5 focus:border-dark-primary focus:outline-none">
+          </label>
+          <p id="login-error" class="hidden font-label text-label-lg text-dark-error"></p>
+          <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container">
+            <span>Sign In</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" class="hidden flex-col gap-8">
+
+      <!-- Status bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="font-mono text-mono-sm text-dark-on-surface-variant">Signed in as <span id="admin-username" class="text-dark-on-surface"></span></p>
+        <p id="save-status" class="font-label text-label-lg text-dark-on-surface-variant" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Profile Picture + Identity -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-4 rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 p-6 flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Profile Picture</h2>
+          <img id="picture-preview" src="/api/profile/picture" alt="Current profile picture" class="w-full aspect-square object-cover rounded border border-dark-outline-variant bg-dark-surface-container">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-dark-on-surface">Upload new picture</span>
+            <input id="picture-input" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-dark-on-surface-variant font-body text-body-md file:mr-3 file:px-4 file:py-2 file:rounded file:border-0 file:bg-dark-primary file:text-dark-on-primary file:font-label file:text-label-lg file:cursor-pointer">
+          </label>
+          <p class="font-label text-label-sm text-dark-on-surface-variant">JPG, PNG or WebP · up to 5 MB</p>
+          <button id="picture-save-btn" type="button" disabled class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>Save Picture</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-8 rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 p-6 flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Identity &amp; Bio</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-lg text-dark-on-surface">Name</span>
+              <input id="field-name" type="text" class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-body text-body-md px-3.5 py-2.5 focus:border-dark-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-lg text-dark-on-surface">Location</span>
+              <input id="field-location" type="text" class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-body text-body-md px-3.5 py-2.5 focus:border-dark-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-lg text-dark-on-surface">Availability badge</span>
+              <input id="field-availability" type="text" class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-body text-body-md px-3.5 py-2.5 focus:border-dark-primary focus:outline-none">
+            </label>
+          </div>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-dark-on-surface">Bio</span>
+            <textarea id="field-bio" rows="5" class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-body text-body-md px-3.5 py-2.5 focus:border-dark-primary focus:outline-none resize-y"></textarea>
+          </label>
+          <p class="font-label text-label-sm text-dark-on-surface-variant">Shown in the hero section. Plain text — line breaks are preserved.</p>
+        </div>
+      </div>
+
+      <!-- Tech Stack Editor -->
+      <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Tech Stack</h2>
+          <button id="add-stack-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add</span>
+            <span>Add Technology</span>
+          </button>
+        </div>
+        <p class="font-label text-label-sm text-dark-on-surface-variant">Each card shows an icon label (e.g. <span class="font-mono text-mono-sm text-dark-primary">Py</span>), a title, and a short description.</p>
+        <div id="stack-editor" class="flex flex-col gap-3"></div>
+      </div>
+
+      <!-- Save bar -->
+      <div class="flex flex-wrap items-center gap-4">
+        <button id="save-profile-btn" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">save</span>
+          <span>Save Changes</span>
+        </button>
+        <button id="revert-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span>Revert</span>
+        </button>
+      </div>
+
+      <!-- Projects -->
+      <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Projects</h2>
+          <button id="add-project-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add</span>
+            <span>Add Project</span>
+          </button>
+        </div>
+        <p class="font-label text-label-sm text-dark-on-surface-variant">Update the project cards shown on the site — title, badge, stack, description, stats, links, image, and architecture notes.</p>
+        <div id="projects-list" class="flex flex-col gap-3"></div>
+        <button id="save-projects-btn" type="button" class="self-start inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary-container">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">save</span>
+          <span>Save Project Changes</span>
+        </button>
+      </div>
+
+      <!-- Inquiries -->
+      <div class="rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Project Inquiries</h2>
+          <button id="refresh-inquiries-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">refresh</span>
+            <span>Refresh</span>
+          </button>
+        </div>
+        <div id="inquiries-list" class="flex flex-col gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-dark-outline-variant">
+    <div class="max-w-6xl mx-auto px-6 md:px-8 py-6 flex items-center justify-between gap-4">
+      <p class="font-mono text-mono-sm text-dark-on-surface-variant">Portfolio Admin · MongoDB-backed</p>
+      <a href="/" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">← Back to site</a>
+    </div>
+  </footer>
+
+  <script src="admin.js"></script>
+</body>
+</html>

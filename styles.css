@@ -44,17 +44,6 @@ button[aria-expanded="true"] .accordion-chevron {
   perspective: 1200px;
 }
 
-.perspective-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 56px 56px;
-  transform: perspective(700px) rotateX(62deg) scale(1.6);
-  transform-origin: center top;
-  mask-image: radial-gradient(ellipse at 50% 25%, rgba(0, 0, 0, 0.75), transparent 72%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 25%, rgba(0, 0, 0, 0.75), transparent 72%);
-}
-
 [data-tilt-3d] {
   position: relative;
   transform-style: preserve-3d;
@@ -140,23 +129,9 @@ button[aria-expanded="true"] .accordion-chevron {
   transform: translateZ(38px) scale(1.06);
 }
 
-@keyframes float-slow {
-  0%, 100% {
-    transform: translateZ(46px) translateY(0px);
-  }
-  50% {
-    transform: translateZ(54px) translateY(-6px);
-  }
-}
-
-.float-badge-3d {
-  animation: float-slow 5s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce), (hover: none) {
   [data-tilt-3d],
-  .stack-card-3d,
-  .float-badge-3d {
+  .stack-card-3d {
     transform: none !important;
     animation: none !important;
   }

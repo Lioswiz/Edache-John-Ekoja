@@ -330,20 +330,46 @@
 
       const scopeSummary = selectedScopes.length > 0 ? selectedScopes.join(', ') : 'General Inquiry';
 
-      if (statusText) {
-        statusText.textContent = `Brief prepared (${scopeSummary}) — I'll reply within 24h.`;
-      }
-
       if (mailtoFallback) {
         const subject = encodeURIComponent(`Project Brief from ${senderName || 'Client'} (${scopeSummary})`);
         const body = encodeURIComponent(
           `Name: ${senderName}\nEmail: ${senderEmail}\nScope: ${scopeSummary}\n\nSummary:\n${summary}`
         );
         mailtoFallback.href = `mailto:${PORTFOLIO_EMAIL}?subject=${subject}&body=${body}`;
-        mailtoFallback.classList.remove('hidden');
       }
 
-      status.classList.remove('hidden');
+      // Store the brief in MongoDB via the API; mailto stays as a fallback.
+      fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: senderName,
+          email: senderEmail,
+          scope: scopeSummary,
+          summary: summary,
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('api error'))))
+        .then((data) => {
+          if (statusText) {
+            statusText.textContent = (data && data.message) || `Brief received (${scopeSummary}) — I'll reply within 24h.`;
+          }
+          if (mailtoFallback) {
+            mailtoFallback.classList.remove('hidden');
+          }
+          status.classList.remove('hidden');
+          form.reset();
+        })
+        .catch(() => {
+          // API unreachable — offer the email fallback instead
+          if (statusText) {
+            statusText.textContent = `Brief prepared (${scopeSummary}) — send it by email below and I'll reply within 24h.`;
+          }
+          if (mailtoFallback) {
+            mailtoFallback.classList.remove('hidden');
+          }
+          status.classList.remove('hidden');
+        });
     });
   }
 
@@ -400,6 +426,174 @@
     });
   }
 
+  function stackCardHtml(tech) {
+    const icon = (tech.icon || tech.name.slice(0, 4)).trim();
+    const name = tech.name;
+    const description = tech.description || '';
+    return `
+      <article class="stack-card-3d rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 backdrop-blur-sm p-6 flex flex-col gap-3">
+        <div class="stack-icon-3d w-12 h-10 rounded border border-dark-outline-variant bg-dark-surface-container flex items-center justify-center font-mono text-mono-sm text-dark-primary">${escapeHtml(icon)}</div>
+        <h3 class="font-headline text-title-lg text-dark-on-surface">${escapeHtml(name)}</h3>
+        <p class="font-body text-body-md text-dark-on-surface-variant">${escapeHtml(description)}</p>
+      </article>`;
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = String(text == null ? '' : text);
+    return div.innerHTML;
+  }
+
+  function escapeAttr(text) {
+    return String(text == null ? '' : text)
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  }
+
+  function initProfile() {
+    const bio = document.getElementById('hero-bio');
+    if (!bio) return;
+
+    fetch('/api/profile')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((profile) => {
+        if (!profile) return;
+
+        if (profile.bio) bio.textContent = profile.bio;
+
+        const portrait = document.getElementById('hero-portrait');
+        if (portrait && profile.picture_url) {
+          portrait.src = `${profile.picture_url}?v=${encodeURIComponent(profile.updated_at || '')}`;
+        }
+
+        const availability = document.getElementById('availability-text');
+        if (availability && profile.availability) {
+          availability.textContent = profile.availability;
+        }
+
+        const grid = document.getElementById('stack-grid');
+        if (grid && Array.isArray(profile.tech_stack) && profile.tech_stack.length > 0) {
+          grid.innerHTML = profile.tech_stack.map(stackCardHtml).join('');
+        }
+      })
+      .catch(() => {
+        /* API unreachable — the hardcoded content stays */
+      });
+  }
+
+  function projectCardHtml(p) {
+    const category = p.category || 'solo';
+    const isTeam = category === 'team';
+    const badgeClass = isTeam
+      ? 'bg-dark-secondary-container text-dark-on-secondary-container'
+      : 'bg-dark-surface-container text-dark-primary';
+    const accent = isTeam ? 'text-dark-secondary' : 'text-dark-primary';
+
+    const badgeRow = `
+      <div class="tilt-layer-sm flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${badgeClass} font-mono text-mono-sm shrink-0">${escapeHtml(p.badge || category)}</span>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant min-w-0">${escapeHtml(p.stack || '')}</span>
+      </div>`;
+
+    const statsRow = Array.isArray(p.stats) && p.stats.length > 0 ? `
+      <div class="grid grid-cols-3 gap-4 py-3 border-y border-dark-outline-variant">
+        ${p.stats.map((s) => `
+          <div>
+            <div class="font-title text-title-md md:text-title-lg text-dark-on-surface tabular-nums">${escapeHtml(s.value)}</div>
+            <div class="font-label text-label-sm text-dark-on-surface-variant">${escapeHtml(s.label)}</div>
+          </div>`).join('')}
+      </div>` : '';
+
+    const linksRow = (p.arch_note || p.link || p.link_label) ? `
+      <div class="flex flex-wrap items-center gap-4">
+        ${p.arch_note ? `
+          <button type="button" data-toggle-notes aria-expanded="false" class="inline-flex items-center gap-1.5 font-label text-label-lg ${accent} hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary rounded">
+            <span>Inspect Architecture</span>
+            <span class="material-symbols-outlined text-title-md accordion-chevron" aria-hidden="true">expand_more</span>
+          </button>` : ''}
+        ${p.link ? `
+          <a href="${escapeAttr(p.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span>${escapeHtml(p.link_label || 'View Project')}</span>
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_outward</span>
+          </a>` : ''}
+      </div>` : '';
+
+    const notesRow = p.arch_note ? `
+      <div class="arch-notes hidden rounded bg-dark-surface-container p-4 border border-dark-outline-variant">
+        <p class="font-body text-body-md text-dark-on-surface-variant">${escapeHtml(p.arch_note)}</p>
+      </div>` : '';
+
+    const textColumn = `
+      <div class="flex flex-col gap-4">
+        ${badgeRow}
+        <h3 class="tilt-layer-md font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface">${escapeHtml(p.title)}</h3>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty">${escapeHtml(p.description || '')}</p>
+        ${statsRow}
+        ${linksRow}
+        ${notesRow}
+      </div>`;
+
+    if (p.image) {
+      return `
+        <article data-category="${escapeAttr(category)}" data-tilt-3d data-tilt-max="3.5" class="project-card card-3d-shadow rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 backdrop-blur-sm p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div class="lg:col-span-7">${textColumn}</div>
+          <div class="lg:col-span-5 order-first lg:order-none tilt-layer-md">
+            ${p.link ? `<a href="${escapeAttr(p.link)}" target="_blank" rel="noopener noreferrer" class="block rounded overflow-hidden border border-dark-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">` : '<div>'}
+              <img src="${escapeAttr(p.image)}" alt="${escapeAttr(p.image_alt || p.title)}" class="w-full aspect-video object-cover bg-dark-surface-container shadow-lg">
+            ${p.link ? '</a>' : '</div>'}
+          </div>
+        </article>`;
+    }
+
+    return `
+      <article data-category="${escapeAttr(category)}" data-tilt-3d data-tilt-max="3.5" class="project-card card-3d-shadow rounded-md border border-dark-outline-variant bg-dark-surface-container-low/90 backdrop-blur-sm p-6 md:p-8 flex flex-col gap-4">
+        ${textColumn}
+      </article>`;
+  }
+
+  function renderProjectFilters(counts) {
+    const container = document.getElementById('project-filters');
+    if (!container) return;
+
+    const chips = [
+      { filter: 'all', label: `All Work (${counts.all})` },
+      { filter: 'solo', label: `Solo Builds (${counts.solo})` },
+      { filter: 'team', label: `Team Project (${counts.team})` },
+    ];
+    container.innerHTML = chips.map((chip, i) => `
+      <button type="button" data-filter="${chip.filter}" aria-pressed="${i === 0 ? 'true' : 'false'}" class="${i === 0 ? FILTER_ACTIVE_CLASS : FILTER_INACTIVE_CLASS}">
+        <span>${escapeHtml(chip.label)}</span>
+      </button>`).join('');
+  }
+
+  function initProjectsDynamic() {
+    const list = document.getElementById('project-list');
+    if (!list) return;
+
+    fetch('/api/projects')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.projects) || data.projects.length === 0) return;
+
+        const projects = data.projects;
+        list.innerHTML = projects.map(projectCardHtml).join('');
+
+        renderProjectFilters({
+          all: projects.length,
+          solo: projects.filter((p) => p.category !== 'team').length,
+          team: projects.filter((p) => p.category === 'team').length,
+        });
+
+        // re-bind behaviours to the freshly rendered cards
+        initProjectFilters();
+        initTilt3D();
+        initArchitectureNotes();
+      })
+      .catch(() => {
+        /* API unreachable — the hardcoded cards stay */
+      });
+  }
+
   initWebGLScenes();
   initTilt3D();
   initProjectFilters();
@@ -408,4 +602,6 @@
   initInquiryForm();
   initCopyEmail();
   initMobileMenu();
+  initProfile();
+  initProjectsDynamic();
 })();
