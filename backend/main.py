@@ -183,7 +183,13 @@ def seed():
     inquiries.create_index("created_at")
 
 
-seed()
+try:
+    seed()
+except Exception as err:
+    # Don't crash the whole app if Atlas is unreachable (e.g. IP not yet
+    # whitelisted, cluster paused). The site still serves; DB-backed
+    # endpoints will retry and work once connectivity is restored.
+    print("[portfolio] database unavailable at startup:", err)
 
 
 # ---- helpers ----
