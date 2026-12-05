@@ -33,6 +33,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, Response, Uploa
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+
 try:
     from . import auth
     from .db import admins, db, inquiries, profile, projects, sessions
@@ -48,8 +49,14 @@ SESSION_COOKIE = "portfolio_session"
 UPLOAD_LIMIT = 5 << 20  # 5 MiB
 ALLOWED_IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
-app = FastAPI(title="Portfolio API", docs_url=None, redoc_url=None)
+app = FastAPI(title="Portfolio API")
 
+@app.get("/api/health")
+def health_check():
+    return {
+        "status": "success",
+        "message": "Portfolio backend is running"
+    }
 DEFAULT_PROFILE = {
     "name": "Edache John Ekoja",
     "location": "Nigeria · Abuja",
